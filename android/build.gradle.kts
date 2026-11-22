@@ -36,6 +36,18 @@ subprojects {
             }
         }
     }
+    if (project.name == "file_picker") {
+        // CI 上 :file_picker 模块以 compileSdk 34 编译（AGP AAR 元数据校验输出），
+        // 而其依赖 androidx.core 1.15 / flutter_plugin_android_lifecycle 新版要求 35/36。
+        // 仅对该模块把依赖定位到兼容版本；其它插件保持原解析。
+        project.configurations.configureEach {
+            resolutionStrategy {
+                force("androidx.core:core:1.13.1")
+                force("androidx.core:core-ktx:1.13.1")
+                force("io.flutter:flutter_plugin_android_lifecycle:2.0.2")
+            }
+        }
+    }
 }
 
 tasks.register<Delete>("clean") {
