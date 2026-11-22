@@ -53,3 +53,7 @@ app.*.map.json
 
 # ZCode session metadata
 .zcode/
+
+# gradle local build reports
+android/build/
+build/
