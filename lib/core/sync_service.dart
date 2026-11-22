@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'app_store.dart';
 import 'encrypted_snapshot.dart';
+import 'pan_sync_clients.dart';
 import 'perf_metrics.dart';
 import 'sync_changes.dart';
 import 'sync_settings.dart';
@@ -584,6 +585,7 @@ class SyncRemoteClientFactory {
     SyncSettings settings, {
     http.Client? httpClient,
     DateTime Function()? clock,
+    Future<void> Function()? onTokensChanged,
   }) {
     final client = httpClient ?? http.Client();
     switch (settings.provider) {
@@ -597,6 +599,12 @@ class SyncRemoteClientFactory {
         return LedgerCloudSyncClient(settings, client);
       case 'icloud':
         return ICloudSyncClient();
+      case 'aliyunpan':
+        return AliyunPanSyncClient(settings, client,
+            onTokensChanged: onTokensChanged);
+      case 'baidupan':
+        return BaiduPanSyncClient(settings, client,
+            onTokensChanged: onTokensChanged);
       default:
         throw const SyncException('provider_not_ready');
     }
@@ -608,7 +616,11 @@ class CloudSyncService {
   final SyncRemoteClient client;
 
   CloudSyncService(this.store, {SyncRemoteClient? client})
-    : client = client ?? SyncRemoteClientFactory.create(store.syncSettings);
+    : client = client ??
+          SyncRemoteClientFactory.create(
+            store.syncSettings,
+            onTokensChanged: store.persistSyncSettings,
+          );
 
   Future<RemoteSnapshot?> fetchRemote() => client.download();
 

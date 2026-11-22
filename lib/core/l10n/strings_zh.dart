@@ -587,4 +587,14 @@ const Map<String, String> kStringsZh = {
   // 性能诊断（1.1）
   'perf_diag_value': '本机性能：启动 {init} ms · 首帧 {first} ms · 上次保存 {save} ms · 上次同步 {sync} ms',
 
+  // 网盘同步（1.1）
+  'sync_aliyunpan_hint': '阿里云盘同步：在 alipan.com/developer 创建应用获得应用 ID 与密钥，授权后把刷新令牌粘贴到上方。令牌会自动轮换并保存在本机；快照保存在网盘「ledger-in-hand」目录。',
+  'sync_baidupan_hint': '百度网盘同步：在 pan.baidu.com/union 创建应用获得 API Key 与 Secret Key，授权后把刷新令牌粘贴到上方。开放平台限制第三方应用只能读写 /apps/ 目录，路径会自动归一（如 /apps/<应用名>/backup.json）。',
+  'sync_refresh_token': '刷新令牌 Refresh Token',
+  'sync_app_id': '应用 ID / Client ID',
+  'sync_app_secret': '应用密钥 Secret',
+  'sync_api_token': '访问令牌 Access Token（可选）',
+  'sync_err_pan_missing_token': '请先填写刷新令牌或访问令牌',
+  'sync_err_pan_token_invalid': '网盘令牌已失效，请重新授权获取',
+
 };

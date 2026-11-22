@@ -587,4 +587,14 @@ const Map<String, String> kStringsEn = {
   // Local perf diagnostics (1.1)
   'perf_diag_value': 'Local perf: init {init} ms · first frame {first} ms · last save {save} ms · last sync {sync} ms',
 
+  // Cloud drive sync (1.1)
+  'sync_aliyunpan_hint': 'Aliyun Drive sync: create an app at alipan.com/developer to get the client ID & secret, then paste the refresh token after authorizing. Tokens rotate automatically and stay on this device; snapshots live in the cloud drive folder "ledger-in-hand".',
+  'sync_baidupan_hint': 'Baidu Netdisk sync: create an app at pan.baidu.com/union to get the API Key & Secret Key, then paste the refresh token after authorizing. Third-party apps may only read/write under /apps/, so the path is normalized automatically (e.g. /apps/<your-app>/backup.json).',
+  'sync_refresh_token': 'Refresh Token',
+  'sync_app_id': 'App ID / Client ID',
+  'sync_app_secret': 'App Secret',
+  'sync_api_token': 'Access Token (optional)',
+  'sync_err_pan_missing_token': 'Paste a refresh token or access token first',
+  'sync_err_pan_token_invalid': 'Drive token expired; please authorize again',
+
 };

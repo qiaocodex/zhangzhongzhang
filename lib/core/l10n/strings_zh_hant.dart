@@ -587,4 +587,14 @@ const Map<String, String> kStringsZhHant = {
   // 效能診斷（1.1）
   'perf_diag_value': '本機效能：啟動 {init} ms · 首幀 {first} ms · 上次儲存 {save} ms · 上次同步 {sync} ms',
 
+  // 網盤同步（1.1）
+  'sync_aliyunpan_hint': '阿里雲盤同步：在 alipan.com/developer 建立應用獲得應用 ID 與金鑰，授權後把重新整理權杖貼到上方。權杖會自動輪換並儲存在本機；快照保存在雲盤「ledger-in-hand」目錄。',
+  'sync_baidupan_hint': '百度網盤同步：在 pan.baidu.com/union 建立應用獲得 API Key 與 Secret Key，授權後把重新整理權杖貼到上方。開放平台限制第三方應用只能讀寫 /apps/ 目錄，路徑會自動歸一（如 /apps/<應用名>/backup.json）。',
+  'sync_refresh_token': '重新整理權杖 Refresh Token',
+  'sync_app_id': '應用 ID / Client ID',
+  'sync_app_secret': '應用金鑰 Secret',
+  'sync_api_token': '存取權杖 Access Token（可選）',
+  'sync_err_pan_missing_token': '請先填寫重新整理權杖或存取權杖',
+  'sync_err_pan_token_invalid': '網盤權杖已失效，請重新授權取得',
+
 };

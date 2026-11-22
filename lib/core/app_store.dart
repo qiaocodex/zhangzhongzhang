@@ -112,6 +112,9 @@ class AppStore extends ChangeNotifier {
     PerfMetrics.instance.lastPersistMs = watch.elapsedMilliseconds;
   }
 
+  /// 供同步客户端在轮换网盘刷新令牌后持久化凭据。
+  Future<void> persistSyncSettings() => _persistSyncSettings();
+
   Future<void> _persistSyncSettings() async {
     final vault = _vault;
     if (vault == null) {

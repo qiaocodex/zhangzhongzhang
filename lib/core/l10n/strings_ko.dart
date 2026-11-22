@@ -587,4 +587,14 @@ const Map<String, String> kStringsKo = {
   // 성능 진단(1.1)
   'perf_diag_value': '로컬 성능: 초기화 {init} ms · 첫 프레임 {first} ms · 마지막 저장 {save} ms · 마지막 동기화 {sync} ms',
 
+  // 클라우드 드라이브 동기화(1.1)
+  'sync_aliyunpan_hint': 'Aliyun Drive 동기화: alipan.com/developer에서 앱을 만들어 Client ID와 Secret을 받고, 승인 후 Refresh Token을 위에 붙여넣어 주세요. 토큰은 자동으로 갱신되며 기기에만 저장돼요. 스냅샷은 드라이브의 "ledger-in-hand" 폴더에 저장돼요.',
+  'sync_baidupan_hint': 'Baidu Netdisk 동기화: pan.baidu.com/union에서 앱을 만들어 API Key와 Secret Key를 받고, 승인 후 Refresh Token을 위에 붙여넣어 주세요. 서드파티 앱은 /apps/ 디렉터리만 읽고 쓸 수 있어서 경로가 자동으로 정규화돼요(예: /apps/<앱이름>/backup.json).',
+  'sync_refresh_token': 'Refresh Token',
+  'sync_app_id': '앱 ID / Client ID',
+  'sync_app_secret': '앱 Secret',
+  'sync_api_token': 'Access Token(선택)',
+  'sync_err_pan_missing_token': '먼저 Refresh Token 또는 Access Token을 입력해 주세요',
+  'sync_err_pan_token_invalid': '드라이브 토큰이 만료되었어요. 다시 승인해 주세요',
+
 };

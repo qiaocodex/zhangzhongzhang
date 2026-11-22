@@ -26,6 +26,9 @@ class _SyncScreenState extends State<SyncScreen> {
   late final TextEditingController _bucket;
   late final TextEditingController _region;
   late final TextEditingController _remotePath;
+  late final TextEditingController _refreshToken;
+  late final TextEditingController _appId;
+  late final TextEditingController _appSecret;
   late final TextEditingController _encryptionPassword;
   String? _busy;
 
@@ -44,6 +47,9 @@ class _SyncScreenState extends State<SyncScreen> {
     _bucket = TextEditingController(text: settings.bucket);
     _region = TextEditingController(text: settings.region);
     _remotePath = TextEditingController(text: settings.remotePath);
+    _refreshToken = TextEditingController(text: settings.refreshToken);
+    _appId = TextEditingController(text: settings.appId);
+    _appSecret = TextEditingController(text: settings.appSecret);
     _encryptionPassword = TextEditingController(
       text: settings.encryptionPassword,
     );
@@ -61,6 +67,9 @@ class _SyncScreenState extends State<SyncScreen> {
       _bucket,
       _region,
       _remotePath,
+      _refreshToken,
+      _appId,
+      _appSecret,
       _encryptionPassword,
     ]) {
       controller.dispose();
@@ -84,6 +93,9 @@ class _SyncScreenState extends State<SyncScreen> {
           _remotePath.text.trim().isEmpty && _provider != 'ledgerCloud'
           ? 'ledger-in-hand/backup.json'
           : _remotePath.text.trim();
+      s.refreshToken = _refreshToken.text.trim();
+      s.appId = _appId.text.trim();
+      s.appSecret = _appSecret.text;
       s.encryptSnapshot = _encryptSnapshot;
       s.encryptionPassword = _encryptSnapshot ? _encryptionPassword.text : '';
     });
@@ -104,6 +116,8 @@ class _SyncScreenState extends State<SyncScreen> {
       'icloud_unavailable': 'sync_err_icloud_unavailable',
       'icloud_container_failed': 'sync_err_icloud_unavailable',
       'icloud_unsupported': 'sync_err_icloud_unsupported',
+      'pan_missing_token': 'sync_err_pan_missing_token',
+      'pan_token_invalid': 'sync_err_pan_token_invalid',
     };
     if (code != null) {
       final key = known[code];
@@ -277,6 +291,8 @@ class _SyncScreenState extends State<SyncScreen> {
                         _providerChip('supabase', 'Supabase'),
                         _providerChip('ledgerCloud', 'LedgerInHand Cloud'),
                         _providerChip('icloud', 'iCloud'),
+                        _providerChip('aliyunpan', '阿里云盘'),
+                        _providerChip('baidupan', '百度网盘'),
                       ],
                     ),
                     const Divider(height: 28),
@@ -463,6 +479,21 @@ class _SyncScreenState extends State<SyncScreen> {
     } else if (_provider == 'ledgerCloud') {
       // LedgerInHand Cloud 使用注册后返回的 Bearer 令牌
       fields.add(_field(_apiKey, l10n.t('sync_ledger_token'), obscure: true));
+    } else if (_provider == 'aliyunpan') {
+      // 阿里云盘：开放平台刷新令牌 + 应用凭据
+      fields.addAll([
+        _field(_refreshToken, l10n.t('sync_refresh_token'), obscure: true),
+        _field(_appId, l10n.t('sync_app_id')),
+        _field(_appSecret, l10n.t('sync_app_secret'), obscure: true),
+      ]);
+    } else if (_provider == 'baidupan') {
+      // 百度网盘：开放平台凭据，路径自动归一到 /apps/ 下
+      fields.addAll([
+        _field(_apiKey, l10n.t('sync_api_token'), obscure: true),
+        _field(_refreshToken, l10n.t('sync_refresh_token'), obscure: true),
+        _field(_appId, l10n.t('sync_app_id')),
+        _field(_appSecret, l10n.t('sync_app_secret'), obscure: true),
+      ]);
     } else {
       fields.add(_field(_apiKey, l10n.t('sync_api_key'), obscure: true));
     }
@@ -475,6 +506,7 @@ class _SyncScreenState extends State<SyncScreen> {
         hint: switch (_provider) {
           'supabase' => 'my-private-ledger',
           'ledgerCloud' => '在 Web 控制台复制的账本 ID',
+          'baidupan' => '/apps/<你的应用名>/backup.json',
           _ => 'ledger-in-hand/backup.json',
         },
       ),
