@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
@@ -27,6 +28,8 @@ jobs:
             echo "no signing secrets, falling back to debug signing"
           fi
       - run: flutter pub get
+      - name: Print plugin compileSdk
+        run: cd android && ./gradlew printPluginCompileSdk
       - run: flutter build apk --release --split-per-abi
       - name: Collect APKs
         run: |

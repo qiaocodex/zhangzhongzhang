@@ -41,3 +41,22 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+// 诊断：打印各模块的 android.compileSdk（CI 与本地行为差异排查用）。
+tasks.register("printPluginCompileSdk") {
+    doLast {
+        subprojects.forEach { sp ->
+            val androidExt = sp.extensions.findByName("android")
+            val sdk = androidExt?.let { ext ->
+                try {
+                    ext.javaClass.methods
+                        .firstOrNull { it.name == "getCompileSdk" }
+                        ?.invoke(ext)
+                } catch (e: Throwable) {
+                    "reflect-failed: ${e.message}"
+                }
+            }
+            println("SDKDIAG ${sp.name} compileSdk=$sdk")
+        }
+    }
+}
