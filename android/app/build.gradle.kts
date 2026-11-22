@@ -19,12 +19,16 @@ val hasReleaseKeystore = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "com.ledgerinhand.ledger_in_hand"
-    compileSdk = flutter.compileSdkVersion
+    // CI 上插件传递依赖（AAR metadata）要求 compileSdk 37，高于 flutter 默认 36；
+    // compileSdk 向下兼容，取更高值。
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications 插件要求开启 core library desugaring。
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -78,4 +82,5 @@ flutter {
 
 dependencies {
     implementation("com.google.mlkit:text-recognition-chinese:16.0.0-beta6")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
