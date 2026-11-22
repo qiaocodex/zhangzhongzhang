@@ -65,7 +65,12 @@ jobs:
           flutter-version: 3.50.0
           cache: true
       - run: flutter pub get
-      - run: flutter build windows --release
+      - name: Build Windows app
+        env:
+          # VS 18 已移除实验性协程头支持，local_auth_windows 插件仍使用旧写法；
+          # 通过 _CL_ 注入宏静默该静态断言（仅影响 CI 编译，不改插件源码）。
+          _CL_: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
+        run: flutter build windows --release
       - run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ledger_in_hand_windows.zip
       - uses: actions/upload-artifact@v4
         with:
