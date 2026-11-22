@@ -38,7 +38,11 @@ jobs:
           cfg = json.load(open('.dart_tool/package_config.json'))
           fixed = []
           for p in cfg['packages']:
-              root = os.path.normpath(os.path.join('.dart_tool', p['rootUri']))
+              uri = p['rootUri']
+              if uri.startswith('file://'):
+                  root = uri[len('file://'):]
+              else:
+                  root = os.path.normpath(os.path.join('.dart_tool', uri))
               for gradle in glob.glob(os.path.join(root, 'android', 'build.gradle')):
                   src = open(gradle, encoding='utf-8').read()
                   if 'compileSdk flutter.compileSdkVersion' in src:
