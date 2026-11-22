@@ -1,0 +1,17 @@
+{
+  "name": "ledgerinhand-cloud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LedgerInHand Cloud - self-hosted multi-user ledger sync server",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

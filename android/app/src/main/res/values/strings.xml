@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_capture_service_description">在支付宝、微信支付或云闪付出现支付成功页面时，将截图与支付文字保存到掌中账待确认队列。</string>
+    <string name="widget_description">掌中账桌面小组件：8 类内容、14 种规格，随应用同步刷新。</string>
+    <string name="widget_fallback_title">掌中账</string>
+    <string name="widget_quick_add_action">＋ 记一笔</string>
+    <string name="widget_cashflow_label">掌中账 · 收支速览</string>
+    <string name="widget_net_worth_label">掌中账 · 净资产</string>
+    <string name="widget_quick_add_label">掌中账 · 快速记账</string>
+    <string name="widget_budget_label">掌中账 · 预算</string>
+    <string name="widget_recent_label">掌中账 · 最近交易</string>
+    <string name="widget_dashboard_label">掌中账 · 仪表盘</string>
+    <string name="widget_pace_label">掌中账 · 消费节奏</string>
+    <string name="widget_streak_label">掌中账 · 记账连续</string>
+</resources>

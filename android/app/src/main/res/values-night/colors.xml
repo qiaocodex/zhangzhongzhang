@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 暗黑模式：纯黑底 + 主题色装饰，OLED 友好。 -->
+    <color name="widget_surface">#FF000000</color>
+    <color name="widget_stroke">#FF1F2A28</color>
+    <color name="widget_text">#FFF2F5F4</color>
+    <color name="widget_text_secondary">#FF9AA6A3</color>
+    <color name="widget_accent">#FF0E9F87</color>
+</resources>

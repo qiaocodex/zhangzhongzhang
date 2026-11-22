@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LedgerInHand Cloud</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --text: #16181d;
+        --muted: #6b7280;
+        --border: #e3e6eb;
+        --accent: #2f6fed;
+        --danger: #d23f3f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000000;
+          --surface: #111318;
+          --text: #f2f4f8;
+          --muted: #9aa1ad;
+          --border: #262a33;
+          --accent: #6f9bff;
+          --danger: #ff6b6b;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+      }
+      main { max-width: 880px; margin: 0 auto; padding: 40px 20px 80px; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      h2 { font-size: 15px; margin: 0 0 12px; }
+      .tagline { color: var(--muted); margin: 0 0 28px; font-size: 13px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+      }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .col { flex: 1; min-width: 220px; }
+      input, select, button {
+        font: inherit;
+        color: inherit;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 11px;
+      }
+      input { flex: 1; min-width: 180px; }
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        border-color: transparent;
+        color: #fff;
+        font-weight: 600;
+      }
+      button.ghost { background: transparent; color: var(--text); border-color: var(--border); font-weight: 500; }
+      button.danger { background: transparent; color: var(--danger); border-color: var(--border); }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li.ledger {
+        display: flex; align-items: center; gap: 12px;
+        padding: 11px 12px; border-radius: 10px; cursor: pointer;
+      }
+      li.ledger:hover { background: rgba(127, 127, 127, .1); }
+      li.ledger.active { background: rgba(47, 111, 237, .14); }
+      li.ledger .name { flex: 1; font-weight: 600; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .pill { font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+      .toast {
+        position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+        background: #22262f; color: #fff; padding: 10px 16px; border-radius: 10px;
+        opacity: 0; pointer-events: none; transition: opacity .2s;
+      }
+      .toast.show { opacity: 1; }
+      .hidden { display: none !important; }
+      code { background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+      pre {
+        background: rgba(127,127,127,.1); padding: 12px; border-radius: 10px;
+        overflow: auto; max-height: 260px; font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>LedgerInHand Cloud</h1>
+      <p class="tagline">自托管 · 多用户 · 共享账本 —— 数据只存在你的服务器</p>
+
+      <section id="auth" class="card">
+        <h2 id="authTitle">登录</h2>
+        <div class="row" style="margin-bottom: 10px">
+          <input id="email" type="email" placeholder="邮箱" autocomplete="username" />
+          <input id="password" type="password" placeholder="密码（至少 8 位）" autocomplete="current-password" />
+        </div>
+        <div class="row">
+          <button id="authSubmit">登录</button>
+          <button id="authToggle" class="ghost">没有账号？注册</button>
+        </div>
+        <p class="muted" style="margin: 12px 0 0">
+          注册后把返回的令牌填入掌中账 App 的「LedgerInHand Cloud」同步配置。
+        </p>
+      </section>
+
+      <section id="workspace" class="hidden">
+        <div class="card">
+          <div class="row">
+            <div class="col muted" id="who"></div>
+            <button id="logout" class="ghost">退出登录</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>我的账本</h2>
+          <ul id="ledgerList"></ul>
+          <div class="row" style="margin-top: 12px">
+            <input id="newLedgerName" placeholder="新账本名称，例如：生活账本" />
+            <button id="createLedger">创建账本</button>
+          </div>
+        </div>
+
+        <div id="detail" class="hidden">
+          <div class="card">
+            <div class="row" style="margin-bottom: 12px">
+              <h2 class="col" id="detailName">账本</h2>
+              <span class="pill" id="detailRole"></span>
+            </div>
+            <p class="muted" id="snapshotStatus">尚未上传快照</p>
+            <div class="row" style="margin-top: 12px">
+              <input id="snapshotFile" type="file" accept="application/json,.json" />
+              <button id="uploadSnapshot">上传快照</button>
+              <button id="downloadSnapshot" class="ghost">下载快照</button>
+            </div>
+            <div class="row" style="margin-top: 12px">
+              <button id="showToken" class="ghost">显示访问令牌</button>
+              <button id="deleteLedger" class="danger">删除账本</button>
+            </div>
+            <pre id="tokenBox" class="hidden"></pre>
+          </div>
+
+          <div class="card">
+            <h2>成员与共享</h2>
+            <ul id="memberList"></ul>
+            <div class="row" style="margin-top: 12px">
+              <input id="memberEmail" type="email" placeholder="对方注册邮箱" />
+              <select id="memberRole">
+                <option value="editor">可读写</option>
+                <option value="viewer">只读</option>
+              </select>
+              <button id="addMember">共享</button>
+            </div>
+            <p class="muted" style="margin: 10px 0 0">对方需先在服务器注册账号；共享后即可在 App 中用同一账本 ID 同步。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const state = { token: localStorage.getItem('lih.token') || '', user: null, ledgers: [], selected: null, mode: 'login' };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(message) {
+        const el = $('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      async function api(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (options.body !== undefined && !(options.body instanceof Blob)) {
+          headers['Content-Type'] = 'application/json';
+        }
+        if (state.token) headers.Authorization = `Bearer ${state.token}`;
+        const response = await fetch(path, { ...options, headers });
+        if (response.status === 204) return null;
+        const text = await response.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { data = { error: text }; }
+        if (!response.ok) {
+          const error = new Error((data && data.error) || `HTTP ${response.status}`);
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      }
+
+      function fmt(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
+      }
+
+      function renderAuth() {
+        $('authTitle').textContent = state.mode === 'login' ? '登录' : '注册';
+        $('authSubmit').textContent = state.mode === 'login' ? '登录' : '注册';
+        $('authToggle').textContent = state.mode === 'login' ? '没有账号？注册' : '已有账号？登录';
+        $('auth').classList.toggle('hidden', Boolean(state.token));
+        $('workspace').classList.toggle('hidden', !state.token);
+        $('who').textContent = state.user ? `已登录：${state.user.email}` : '';
+      }
+
+      function renderLedgers() {
+        const list = $('ledgerList');
+        list.innerHTML = '';
+        if (state.ledgers.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'muted';
+          li.textContent = '还没有账本，先创建一个。';
+          list.appendChild(li);
+        }
+        for (const ledger of state.ledgers) {
+          const li = document.createElement('li');
+          li.className = 'ledger' + (state.selected && state.selected.id === ledger.id ? ' active' : '');
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = ledger.name;
+          const role = document.createElement('span');
+          role.className = 'pill';
+          role.textContent = { owner: '所有者', editor: '可读写', viewer: '只读' }[ledger.role] || ledger.role;
+          const time = document.createElement('span');
+          time.className = 'muted';
+          time.textContent = ledger.snapshotUpdatedAt ? `快照 ${fmt(ledger.snapshotUpdatedAt)}` : '无快照';
+          li.append(name, role, time);
+          li.onclick = () => selectLedger(ledger);
+          list.appendChild(li);
+        }
+      }
+
+      async function selectLedger(ledger) {
+        state.selected = ledger;
+        renderLedgers();
+        $('detail').classList.remove('hidden');
+        $('detailName').textContent = ledger.name;
+        $('detailRole').textContent = { owner: '所有者', editor: '可读写', viewer: '只读' }[ledger.role] || ledger.role;
+        $('snapshotStatus').textContent = ledger.snapshotUpdatedAt
+          ? `最近快照：${fmt(ledger.snapshotUpdatedAt)} · 账本 ID：${ledger.id}`
+          : `尚未上传快照 · 账本 ID：${ledger.id}`;
+        $('deleteLedger').classList.toggle('hidden', ledger.role !== 'owner');
+        $('uploadSnapshot').disabled = ledger.role === 'viewer';
+        await loadMembers();
+      }
+
+      async function loadMembers() {
+        if (!state.selected) return;
+        const list = $('memberList');
+        list.innerHTML = '';
+        try {
+          const data = await api(`/api/ledgers/${state.selected.id}/members`);
+          for (const member of data.members) {
+            const li = document.createElement('li');
+            li.className = 'muted';
+            li.textContent = `${member.email} · ${member.role}`;
+            list.appendChild(li);
+          }
+        } catch (error) {
+          const li = document.createElement('li');
+          li.className = 'muted';
+          li.textContent = `成员加载失败：${error.message}`;
+          list.appendChild(li);
+        }
+      }
+
+      async function refresh() {
+        if (!state.token) { renderAuth(); return; }
+        try {
+          const me = await api('/api/me');
+          state.user = me.user;
+          const data = await api('/api/ledgers');
+          state.ledgers = data.ledgers;
+          if (state.selected) {
+            state.selected = state.ledgers.find((l) => l.id === state.selected.id) || null;
+          }
+          renderAuth();
+          renderLedgers();
+          if (state.selected) await selectLedger(state.selected);
+          else $('detail').classList.add('hidden');
+        } catch (error) {
+          if (error.status === 401) {
+            state.token = '';
+            localStorage.removeItem('lih.token');
+            renderAuth();
+            toast('登录已过期，请重新登录');
+          } else {
+            toast(`加载失败：${error.message}`);
+          }
+        }
+      }
+
+      $('authToggle').onclick = () => {
+        state.mode = state.mode === 'login' ? 'register' : 'login';
+        renderAuth();
+      };
+
+      $('authSubmit').onclick = async () => {
+        const email = $('email').value.trim();
+        const password = $('password').value;
+        if (!email || password.length < 8) { toast('请填写邮箱和至少 8 位密码'); return; }
+        try {
+          const path = state.mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+          const data = await api(path, { method: 'POST', body: JSON.stringify({ email, password }) });
+          state.token = data.token;
+          localStorage.setItem('lih.token', data.token);
+          state.user = data.user;
+          toast(state.mode === 'login' ? '登录成功' : '注册成功');
+          await refresh();
+        } catch (error) {
+          toast(error.message === 'email_taken' ? '该邮箱已注册' : `操作失败：${error.message}`);
+        }
+      };
+
+      $('logout').onclick = () => {
+        state.token = '';
+        state.user = null;
+        state.selected = null;
+        localStorage.removeItem('lih.token');
+        renderAuth();
+        renderLedgers();
+      };
+
+      $('createLedger').onclick = async () => {
+        const name = $('newLedgerName').value.trim();
+        if (!name) { toast('请输入账本名称'); return; }
+        try {
+          await api('/api/ledgers', { method: 'POST', body: JSON.stringify({ name }) });
+          $('newLedgerName').value = '';
+          await refresh();
+          toast('账本已创建');
+        } catch (error) {
+          toast(`创建失败：${error.message}`);
+        }
+      };
+
+      $('uploadSnapshot').onclick = async () => {
+        if (!state.selected) return;
+        const file = $('snapshotFile').files[0];
+        if (!file) { toast('请选择快照 JSON 文件'); return; }
+        try {
+          const text = await file.text();
+          await api(`/api/ledgers/${state.selected.id}/snapshot`, {
+            method: 'PUT',
+            body: text,
+            headers: { 'Content-Type': 'application/json' },
+          });
+          await refresh();
+          toast('快照已上传');
+        } catch (error) {
+          toast(`上传失败：${error.message}`);
+        }
+      };
+
+      $('downloadSnapshot').onclick = async () => {
+        if (!state.selected) return;
+        try {
+          const response = await fetch(`/api/ledgers/${state.selected.id}/snapshot`, {
+            headers: { Authorization: `Bearer ${state.token}` },
+          });
+          if (response.status === 404) { toast('该账本还没有快照'); return; }
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${state.selected.name}-snapshot.json`;
+          link.click();
+          URL.revokeObjectURL(url);
+        } catch (error) {
+          toast(`下载失败：${error.message}`);
+        }
+      };
+
+      $('showToken').onclick = () => {
+        const box = $('tokenBox');
+        box.textContent = state.token;
+        box.classList.toggle('hidden');
+      };
+
+      $('deleteLedger').onclick = async () => {
+        if (!state.selected) return;
+        if (!confirm(`确认删除账本「${state.selected.name}」？该操作不可恢复。`)) return;
+        try {
+          await api(`/api/ledgers/${state.selected.id}`, { method: 'DELETE' });
+          state.selected = null;
+          $('detail').classList.add('hidden');
+          await refresh();
+          toast('账本已删除');
+        } catch (error) {
+          toast(`删除失败：${error.message}`);
+        }
+      };
+
+      $('addMember').onclick = async () => {
+        if (!state.selected) return;
+        const email = $('memberEmail').value.trim();
+        if (!email) { toast('请输入对方邮箱'); return; }
+        try {
+          await api(`/api/ledgers/${state.selected.id}/members`, {
+            method: 'POST',
+            body: JSON.stringify({ email, role: $('memberRole').value }),
+          });
+          $('memberEmail').value = '';
+          await loadMembers();
+          toast('已共享');
+        } catch (error) {
+          const map = { user_not_found: '对方还未注册', owner_required: '只有所有者可以共享' };
+          toast(map[error.message] || `共享失败：${error.message}`);
+        }
+      };
+
+      renderAuth();
+      if (state.token) refresh();
+    </script>
+  </body>
+</html>

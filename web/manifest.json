@@ -1,0 +1,35 @@
+{
+    "name": "掌中账 LedgerInHand",
+    "short_name": "掌中账",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0E9F87",
+    "theme_color": "#0E9F87",
+    "description": "开源、隐私优先的个人记账应用，数据完全由你掌控。",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

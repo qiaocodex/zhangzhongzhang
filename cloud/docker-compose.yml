@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ledgerinhand}
+      POSTGRES_USER: ${POSTGRES_USER:-ledgerinhand}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ledgerinhand}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ledgerinhand} -d ${POSTGRES_DB:-ledgerinhand}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://${POSTGRES_USER:-ledgerinhand}:${POSTGRES_PASSWORD:-ledgerinhand}@db:5432/${POSTGRES_DB:-ledgerinhand}
+      JWT_SECRET: ${JWT_SECRET:-please-change-this-secret}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+    ports:
+      - "${PORT:-8080}:8080"
+
+volumes:
+  pgdata:
