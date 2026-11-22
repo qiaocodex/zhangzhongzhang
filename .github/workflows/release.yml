@@ -85,7 +85,7 @@ jobs:
         run: |
           mkdir dist
           for f in artifacts/android-apk/*-release.apk; do
-            abi=$(basename "$f" | sed 's/-release.apk//')
+            abi=$(basename "$f" | sed -e 's/^app-//' -e 's/-release\.apk$//')
             cp "$f" "dist/ledger_in_hand_${abi}_${GITHUB_REF_NAME}.apk"
           done
           cp artifacts/web/ledger_in_hand_web.zip "dist/ledger_in_hand_web_${GITHUB_REF_NAME}.zip"
