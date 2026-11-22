@@ -34,7 +34,7 @@ jobs:
         # 把插件源码里的 compileSdk 显式钉为 36（与 Flutter 3.50 工具常量一致）。
         run: |
           python3 - <<'PY'
-          import json, os, glob
+          import json, os, glob, re
           cfg = json.load(open('.dart_tool/package_config.json'))
           fixed = []
           for p in cfg['packages']:
@@ -45,9 +45,14 @@ jobs:
                   root = os.path.normpath(os.path.join('.dart_tool', uri))
               for gradle in glob.glob(os.path.join(root, 'android', 'build.gradle')):
                   src = open(gradle, encoding='utf-8').read()
-                  if 'compileSdk flutter.compileSdkVersion' in src:
-                      open(gradle, 'w', encoding='utf-8', newline='').write(
-                          src.replace('compileSdk flutter.compileSdkVersion', 'compileSdk 36'))
+                  orig = src
+                  src = src.replace('compileSdk flutter.compileSdkVersion', 'compileSdk 36')
+                  src = re.sub(r'compileSdk\s+34\b', 'compileSdk 36', src)
+                  if p['name'] == 'file_picker':
+                      lines = [l.strip() for l in src.splitlines() if 'compileSdk' in l]
+                      print('FPDBG', root, lines)
+                  if src != orig:
+                      open(gradle, 'w', encoding='utf-8', newline='').write(src)
                       fixed.append(p['name'])
           print('patched:', ', '.join(fixed) or 'none')
           PY
