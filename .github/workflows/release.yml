@@ -28,8 +28,25 @@ jobs:
             echo "no signing secrets, falling back to debug signing"
           fi
       - run: flutter pub get
-      - name: Print plugin compileSdk
-        run: flutter build apk --debug --target-platform android-arm64
+      - name: Pin plugin modules compileSdk to 36
+        # CI 上部分插件模块的 `compileSdk flutter.compileSdkVersion` 解析异常
+        # （被 AGP 按 android-34 处理），导致 checkAarMetadata 失败；
+        # 把插件源码里的 compileSdk 显式钉为 36（与 Flutter 3.50 工具常量一致）。
+        run: |
+          python3 - <<'PY'
+          import json, os, glob
+          cfg = json.load(open('.dart_tool/package_config.json'))
+          fixed = []
+          for p in cfg['packages']:
+              root = os.path.normpath(os.path.join('.dart_tool', p['rootUri']))
+              for gradle in glob.glob(os.path.join(root, 'android', 'build.gradle')):
+                  src = open(gradle, encoding='utf-8').read()
+                  if 'compileSdk flutter.compileSdkVersion' in src:
+                      open(gradle, 'w', encoding='utf-8', newline='').write(
+                          src.replace('compileSdk flutter.compileSdkVersion', 'compileSdk 36'))
+                      fixed.append(p['name'])
+          print('patched:', ', '.join(fixed) or 'none')
+          PY
       - run: flutter build apk --release --split-per-abi
       - name: Collect APKs
         run: |
