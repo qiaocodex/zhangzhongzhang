@@ -53,37 +53,3 @@ subprojects {
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
-
-// 诊断：根脚本执行时子项目已评估完毕，打印各模块 flutter.compileSdkVersion
-// 与 android 扩展上所有 SDK 相关的属性（随任意 gradle 构建在配置期输出）。
-subprojects.forEach { sp ->
-    val flutterExt = sp.extensions.findByName("flutter")
-    val flutterCompile = flutterExt?.let { f ->
-        try {
-            f.javaClass.methods
-                .firstOrNull { it.name == "getCompileSdkVersion" }
-                ?.invoke(f)
-        } catch (e: Throwable) {
-            "reflect-failed: ${e.message}"
-        }
-    }
-    val androidExt = sp.extensions.findByName("android")
-    val sdkInfo = androidExt?.let { ext ->
-        try {
-            ext.javaClass.methods
-                .filter { m ->
-                    m.parameterCount == 0 &&
-                        (m.name.contains("ompileSdk") || m.name == "getSdkVersion")
-                }
-                .joinToString { m ->
-                    "${m.name}=${try { m.invoke(ext) } catch (e: Throwable) { "err" }}"
-                }
-        } catch (e: Throwable) {
-            "reflect-failed"
-        }
-    }
-    println(
-        "SDKDIAG ${sp.name} flutter.compileSdkVersion=$flutterCompile " +
-            "androidExt=${androidExt?.javaClass?.name} [$sdkInfo]",
-    )
-}
