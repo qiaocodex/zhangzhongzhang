@@ -42,18 +42,36 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// 诊断：根脚本执行时子项目已评估完毕，直接打印各模块 android.compileSdk
-// （随任意 gradle 构建在配置期输出，用于排查 CI 与本地的差异）。
+// 诊断：根脚本执行时子项目已评估完毕，打印各模块 flutter.compileSdkVersion
+// 与 android 扩展上所有 SDK 相关的属性（随任意 gradle 构建在配置期输出）。
 subprojects.forEach { sp ->
-    val androidExt = sp.extensions.findByName("android")
-    val sdk = androidExt?.let { ext ->
+    val flutterExt = sp.extensions.findByName("flutter")
+    val flutterCompile = flutterExt?.let { f ->
         try {
-            ext.javaClass.methods
-                .firstOrNull { it.name == "getCompileSdk" }
-                ?.invoke(ext)
+            f.javaClass.methods
+                .firstOrNull { it.name == "getCompileSdkVersion" }
+                ?.invoke(f)
         } catch (e: Throwable) {
             "reflect-failed: ${e.message}"
         }
     }
-    println("SDKDIAG ${sp.name} compileSdk=$sdk")
+    val androidExt = sp.extensions.findByName("android")
+    val sdkInfo = androidExt?.let { ext ->
+        try {
+            ext.javaClass.methods
+                .filter { m ->
+                    m.parameterCount == 0 &&
+                        (m.name.contains("ompileSdk") || m.name == "getSdkVersion")
+                }
+                .joinToString { m ->
+                    "${m.name}=${try { m.invoke(ext) } catch (e: Throwable) { "err" }}"
+                }
+        } catch (e: Throwable) {
+            "reflect-failed"
+        }
+    }
+    println(
+        "SDKDIAG ${sp.name} flutter.compileSdkVersion=$flutterCompile " +
+            "androidExt=${androidExt?.javaClass?.name} [$sdkInfo]",
+    )
 }
