@@ -6,8 +6,12 @@
 
 ```bash
 cd cloud
+cp .env.example .env   # 修改 .env：设置强 POSTGRES_PASSWORD 和随机 JWT_SECRET
 docker compose up -d
 ```
+
+> `POSTGRES_PASSWORD` 与 `JWT_SECRET` 没有默认值，未配置时 `docker compose` 会直接报错退出；
+> `JWT_SECRET` 建议用 `openssl rand -hex 32` 生成。
 
 打开 <http://localhost:8080>：
 
@@ -29,8 +33,10 @@ docker compose up -d
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `PORT` | `8080` | HTTP 监听端口 |
-| `DATABASE_URL` | （空 → 内存存储） | Postgres 连接串 |
-| `JWT_SECRET` | 随机 | JWT 签名密钥；不设则每次重启后所有登录失效 |
+| `DATABASE_URL` | （空 → 内存存储） | Postgres 连接串（Docker 部署自动拼接） |
+| `POSTGRES_DB` / `POSTGRES_USER` | `ledgerinhand` | Docker 部署的数据库名 / 用户 |
+| `POSTGRES_PASSWORD` | 无（Docker 必填） | Docker 部署的数据库密码 |
+| `JWT_SECRET` | 无（Docker 必填） | JWT 签名密钥；建议 `openssl rand -hex 32` 生成。直接 `npm start` 且未设置时服务端会每次启动随机生成，重启后所有登录失效 |
 | `CORS_ORIGIN` | `*` | 允许的跨域来源 |
 
 ## API

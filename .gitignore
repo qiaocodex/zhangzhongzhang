@@ -57,3 +57,15 @@ app.*.map.json
 # gradle local build reports
 android/build/
 build/
+
+# 本地敏感配置（禁止提交）
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+android/key.properties
+google-services.json
+GoogleService-Info.plist
